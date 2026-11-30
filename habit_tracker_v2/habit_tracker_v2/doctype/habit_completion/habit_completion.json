@@ -1,0 +1,51 @@
+{
+  "doctype": "DocType",
+  "name": "Habit Completion",
+  "module": "Habit Tracker V2",
+  "creation": "2026-11-29 12:00:00.000000",
+  "modified": "2026-11-29 12:00:00.000000",
+  "modified_by": "Administrator",
+  "owner": "Administrator",
+  "engine": "InnoDB",
+  "autoname": "field:completion_key",
+  "field_order": [
+    "completion_key",
+    "habit",
+    "period_start",
+    "completed_on"
+  ],
+  "fields": [
+    {
+      "fieldname": "completion_key",
+      "fieldtype": "Data",
+      "label": "Completion Key",
+      "hidden": 1,
+      "reqd": 1,
+      "unique": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "habit",
+      "fieldtype": "Link",
+      "label": "Habit",
+      "options": "Habit",
+      "reqd": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "period_start",
+      "fieldtype": "Date",
+      "label": "Period Start",
+      "reqd": 1
+    },
+    {
+      "fieldname": "completed_on",
+      "fieldtype": "Date",
+      "label": "Completed On",
+      "reqd": 1
+    }
+  ],
+  "permissions": [],
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

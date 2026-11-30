@@ -170,7 +170,7 @@ def create_habit(
 # --------------------------------------------------
 
 @frappe.whitelist(methods=["POST"])
-def update_habit(habit_name: str, is_active):
+def update_habit(habit_name: str, is_active: bool | int | str):
     doc = get_owned_habit(habit_name)
 
     if str(is_active).lower() not in ("0", "1", "true", "false"):
