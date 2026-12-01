@@ -18,7 +18,6 @@ const notice = ref('')
 const error = ref('')
 const loginError = ref('')
 const needsFrappeLogin = ref(false)
-const awaitingApproval = ref(false)
 const credentials = reactive({ username: '', password: '' })
 const registration = reactive({ full_name: '', email: '', password: '' })
 const habit = reactive({ habit_name: '', description: '', frequency: 'Daily' })
@@ -84,7 +83,9 @@ async function login() {
   needsFrappeLogin.value = false
   try {
     await $fetch('/api/auth/login', { method: 'POST', body: { ...credentials } })
-    awaitingApproval.value = true
+    await $fetch('/api/auth/login', { method: 'POST', body: { decision: 'allow' } })
+    await refresh()
+    if (!state.value) throw new Error('Missing authenticated state')
   } catch (cause) {
     const code = status(cause)
     needsFrappeLogin.value = code === 409
@@ -99,17 +100,6 @@ async function login() {
     credentials.password = ''
     busy.value = false
   }
-}
-
-function decideApproval(decision: 'allow' | 'deny') {
-  return run(async () => {
-    awaitingApproval.value = false
-    await $fetch('/api/auth/login', { method: 'POST', body: { decision } })
-    if (decision === 'allow') {
-      await refresh()
-      if (!state.value) throw new Error('Missing authenticated state')
-    }
-  }, 'ورود تکمیل نشد. دوباره وارد شوید.')
 }
 
 function change(body: Record<string, unknown>, done?: () => void) {
@@ -150,13 +140,7 @@ function logout() {
   <main dir="ltr" aria-label="Habit Tracker">
     <p v-if="loading" class="page-message" dir="rtl">در حال بارگیری…</p>
     <section v-else-if="!state" class="auth-forms">
-      <section v-if="awaitingApproval" dir="rtl" aria-label="تأیید ورود">
-        <h3>تأیید ورود</h3>
-        <p>اجازه می‌دهید برنامه با دسترسی‌های حساب شما به Frappe وصل شود؟</p>
-        <button type="button" :disabled="busy" @click="decideApproval('allow')">اجازه می‌دهم</button>
-        <button type="button" :disabled="busy" @click="decideApproval('deny')">انصراف</button>
-      </section>
-      <form v-else @submit.prevent="login">
+      <form @submit.prevent="login">
         <h3>Login</h3>
         <div class="form-fields">
           <input v-model.trim="credentials.username" placeholder="username or email" aria-label="Username or email" autocomplete="username" required>
@@ -164,8 +148,7 @@ function logout() {
           <button :disabled="busy">{{ busy ? 'Please wait…' : 'Login' }}</button>
         </div>
         <p v-if="loginError" role="alert" class="panel-error" dir="rtl">{{ loginError }}</p>
-        <a v-if="needsFrappeLogin" class="login-button" href="/api/auth/login">Continue in Frappe</a>
-      </form>
+        </form>
       <form @submit.prevent="register">
         <h3>Register</h3>
         <div class="form-fields">
