@@ -190,9 +190,7 @@ function logout() {
                 <bdi>{{ item.habit_name }}</bdi>
               </label>
               <small>{{ labels[item.frequency] }}<template v-if="!item.is_active"> · Paused</template></small>
-              <button type="button" :disabled="busy" @click="change({ action: 'active', habit_name: item.name, is_active: !item.is_active })">
-                {{ item.is_active ? 'Pause' : 'Resume' }}
-              </button>
+              
               <button type="button" :disabled="busy" @click="askToDelete(item)">Delete</button>
             </div>
             <p v-if="item.description" class="description" dir="auto">{{ item.description }}</p>

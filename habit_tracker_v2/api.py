@@ -121,7 +121,10 @@ def get_habits():
 def create_habit(
     habit_name: str,
     description: str = "",
-    frequency: str = "Daily"
+    frequency: str = "Daily",
+    daily_time: str | None = None,
+    weekly_target: int | None = None,
+    monthly_target: int | None = None
 ):
     user = get_current_user()
 
@@ -152,6 +155,9 @@ def create_habit(
         "habit_name": habit_name,
         "description": description,
         "frequency": frequency,
+        "daily_time": daily_time,
+        "weekly_target": weekly_target,
+        "monthly_target": monthly_target,
         "is_active": 1,
         "owner": user
     })

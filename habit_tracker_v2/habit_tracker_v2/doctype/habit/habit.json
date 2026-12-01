@@ -6,41 +6,65 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "habit_section",
-  "habit_name",
-  "description",
-  "frequency",
-  "is_active"
- ],
- "fields": [
-  {
-   "fieldname": "habit_section",
-   "fieldtype": "Section Break",
-   "label": "Habit"
-  },
-  {
-   "fieldname": "habit_name",
-   "fieldtype": "Data",
-   "label": "Habit Name"
-  },
-  {
-   "fieldname": "description",
-   "fieldtype": "Small Text",
-   "label": "Description"
-  },
-  {
-   "fieldname": "frequency",
-   "fieldtype": "Select",
-   "label": "Frequency",
-   "options": "Daily\nWeekly\nMonthly"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_active",
-   "fieldtype": "Check",
-   "label": "Is Active"
-  }
- ],
+    "habit_section",
+    "habit_name",
+    "description",
+    "frequency",
+    "daily_time",
+    "weekly_target",
+    "monthly_target",
+    "is_active",
+    "creation"
+],
+
+"fields": [
+    {
+        "fieldname": "habit_section",
+        "fieldtype": "Section Break",
+        "label": "Habit"
+    },
+    {
+        "fieldname": "habit_name",
+        "fieldtype": "Data",
+        "label": "Habit Name"
+    },
+    {
+        "fieldname": "description",
+        "fieldtype": "Small Text",
+        "label": "Description"
+    },
+    {
+        "fieldname": "frequency",
+        "fieldtype": "Select",
+        "label": "Frequency",
+        "options": "Daily\nWeekly\nMonthly"
+    },
+    {
+        "fieldname": "daily_time",
+        "fieldtype": "Time",
+        "label": "Daily Time",
+        "depends_on": "eval:doc.frequency == 'Daily'"
+    },
+    {
+        "fieldname": "weekly_target",
+        "fieldtype": "Int",
+        "label": "Times Per Week",
+        "depends_on": "eval:doc.frequency == 'Weekly'"
+    },
+    {
+        "fieldname": "monthly_target",
+        "fieldtype": "Int",
+        "label": "Times Per Month",
+        "depends_on": "eval:doc.frequency == 'Monthly'"
+    },
+    {
+        "default": "0",
+        "fieldname": "is_active",
+        "fieldtype": "Check",
+        "label": "Is Active"
+    }
+],
+
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
