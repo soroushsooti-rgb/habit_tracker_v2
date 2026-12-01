@@ -103,6 +103,9 @@ def get_habits():
             "habit_name",
             "description",
             "frequency",
+            "daily_time",
+            "weekly_target",
+            "monthly_target",
             "is_active",
             "creation"
         ],
