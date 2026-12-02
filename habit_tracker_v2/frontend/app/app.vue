@@ -1,4 +1,4 @@
-
+```vue
 <script setup lang="ts">
 type Habit = {
   name: string
@@ -59,6 +59,27 @@ const habit = reactive({
   daily_time: '08:00',
   weekly_target: 3,
   monthly_target: 10
+})
+
+// Overall progress
+const activeHabits = computed(() =>
+  state.value?.habits.filter(item => item.is_active) ?? []
+)
+
+const completedHabits = computed(() =>
+  activeHabits.value.filter(item => item.checked).length
+)
+
+const totalActiveHabits = computed(() =>
+  activeHabits.value.length
+)
+
+const overallProgress = computed(() => {
+  if (totalActiveHabits.value === 0) return 0
+
+  return Math.round(
+    (completedHabits.value / totalActiveHabits.value) * 100
+  )
 })
 
 const route = useRoute()
@@ -439,6 +460,47 @@ function logout() {
 
       </form>
 
+      <!-- Overall Progress -->
+
+      <section
+        class="overall-progress"
+        aria-label="Overall habit progress"
+      >
+
+        <div class="overall-progress-header">
+          <h3>پیشرفت کلی عادت‌ها</h3>
+
+          <strong>
+            {{ overallProgress }}%
+          </strong>
+        </div>
+
+        <div
+          class="overall-progress-track"
+          role="progressbar"
+          :aria-valuenow="overallProgress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`Overall progress ${overallProgress}%`"
+        >
+          <div
+            class="overall-progress-fill"
+            :style="{ width: `${overallProgress}%` }"
+          ></div>
+        </div>
+
+        <div class="overall-progress-footer">
+          <span>
+            {{ completedHabits }} عادت انجام‌شده
+          </span>
+
+          <span>
+            از {{ totalActiveHabits }} عادت فعال
+          </span>
+        </div>
+
+      </section>
+
       <!-- Habit List -->
 
       <section
@@ -485,6 +547,7 @@ function logout() {
 
               <small>
                 {{ labels[item.frequency] }}
+
                 <template v-if="!item.is_active">
                   · Paused
                 </template>
@@ -500,7 +563,7 @@ function logout() {
 
             </div>
 
-            <div class="habit-progress">
+            <div class="habit-details">
 
               <small v-if="item.frequency === 'Daily'">
                 ساعت: {{ item.daily_time || '—' }}
@@ -512,30 +575,6 @@ function logout() {
 
               <small v-else>
                 هدف ماهانه: {{ item.monthly_target }} بار
-              </small>
-
-              <small>
-                انجام‌شده:
-                {{ item.completed_count }}
-                از
-                {{ item.target_count }}
-              </small>
-
-              <div
-                class="progress-track"
-                role="progressbar"
-                :aria-valuenow="item.progress"
-                aria-valuemin="0"
-                aria-valuemax="100"
-              >
-                <div
-                  class="progress-fill"
-                  :style="{ width: `${item.progress}%` }"
-                ></div>
-              </div>
-
-              <small>
-                {{ item.progress }}%
               </small>
 
             </div>
@@ -612,9 +651,10 @@ body {
 
 .auth-forms,
 .habit-form,
-.habit-list {
+.habit-list,
+.overall-progress {
   max-width: 900px;
-  margin: 0 auto 30px;
+  margin: 0 auto 20px;
   background: #2a1a0e;
   color: white;
 }
@@ -691,8 +731,59 @@ button:disabled {
   color: #ffb8b8;
 }
 
+.overall-progress {
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 8px;
+}
+
+.overall-progress-header,
+.overall-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.overall-progress-header {
+  margin-bottom: 14px;
+}
+
+.overall-progress-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.overall-progress-header strong {
+  font-size: 24px;
+  color: #e6a65d;
+}
+
+.overall-progress-track {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #705d4d;
+}
+
+.overall-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #e6a65d;
+  transition: width 0.25s ease;
+}
+
+.overall-progress-footer {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #e8d6c5;
+}
+
 .habit-list li + li {
-  margin-top: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #705d4d;
 }
 
 .habit-row label,
@@ -701,33 +792,17 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.habit-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  color: #e8d6c5;
+}
+
 .description {
   margin: 4px 0 0;
   white-space: pre-wrap;
-}
-
-.habit-progress {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0;
-}
-
-.progress-track {
-  width: 160px;
-  max-width: 100%;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #705d4d;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: #e6a65d;
-  transition: width 0.2s ease;
 }
 
 .delete-dialog {
