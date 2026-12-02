@@ -91,6 +91,7 @@ def register_user(full_name: str, email: str, password: str):
 # Get Habits
 # --------------------------------------------------
 
+
 @frappe.whitelist(methods=["GET"])
 def get_habits():
     user = get_current_user()
@@ -104,8 +105,8 @@ def get_habits():
             "description",
             "frequency",
             "daily_time",
-            "weekly_target",
-            "monthly_target",
+            "weekly_days",
+            "monthly_days",
             "is_active",
             "creation"
         ],
@@ -115,10 +116,10 @@ def get_habits():
 
     return habits
 
-
 # --------------------------------------------------
 # Create Habit
 # --------------------------------------------------
+
 
 @frappe.whitelist(methods=["POST"])
 def create_habit(
@@ -126,8 +127,8 @@ def create_habit(
     description: str = "",
     frequency: str = "Daily",
     daily_time: str | None = None,
-    weekly_target: int | None = None,
-    monthly_target: int | None = None
+    weekly_days: str | None = None,
+    monthly_days: str | None = None
 ):
     user = get_current_user()
 
@@ -141,7 +142,6 @@ def create_habit(
     if len(habit_name) > 140:
         frappe.throw("Habit name is too long.")
 
-    # Validate frequency against DocType options
     frequency_field = frappe.get_meta("Habit").get_field("frequency")
 
     allowed_frequencies = [
@@ -159,13 +159,12 @@ def create_habit(
         "description": description,
         "frequency": frequency,
         "daily_time": daily_time,
-        "weekly_target": weekly_target,
-        "monthly_target": monthly_target,
+        "weekly_days": weekly_days,
+        "monthly_days": monthly_days,
         "is_active": 1,
         "owner": user
     })
 
-    # Ownership is assigned by the server, not trusted from the client.
     doc.insert(ignore_permissions=True)
 
     return {
@@ -173,10 +172,10 @@ def create_habit(
         "habit": doc.as_dict()
     }
 
-
 # --------------------------------------------------
 # Update Habit
 # --------------------------------------------------
+
 
 @frappe.whitelist(methods=["POST"])
 def update_habit(habit_name: str, is_active: bool | int | str):

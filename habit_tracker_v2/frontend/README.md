@@ -42,9 +42,11 @@ Habit requests use a Bearer access token kept in an HttpOnly cookie with the
 same lifetime as the access token. Logout revokes the app token; the Frappe
 browser login session is separate. The app asks users to sign in again after expiry.
 
-Completion is tracked once per current period using the Frappe date: today,
-the week beginning Monday, or the calendar month beginning on day one. Paused
-habits cannot receive new completions. Deleting a habit also removes its history.
+Each habit can be checked once per scheduled day. Daily habits can be checked
+from their configured time until midnight in the Frappe site's time zone.
+Weekly and monthly habits can be checked throughout each selected day. Progress
+is grouped by day, Monday-based week, or calendar month. Paused habits cannot
+receive new completions. Deleting a habit also removes its history.
 Data from the original app stays in its own DocTypes.
 
 For production use HTTPS on both public origins, update the OAuth callback,
